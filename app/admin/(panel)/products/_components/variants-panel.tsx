@@ -17,6 +17,7 @@ import { useAsyncData } from "../../_catalog/use-async-data";
 import { MatrixGenerator } from "./matrix-generator";
 import { VariantRow } from "./variant-row";
 import { BulkBar } from "./bulk-bar";
+import { ConfirmModal } from "../../../_components/confirm-modal";
 
 const draftsFor = (variants: AdminVariant[]) => Object.fromEntries(variants.map((v) => [v.id, variantToDraft(v)]));
 
@@ -31,6 +32,7 @@ export function VariantsPanel({ productId, colors, sizes }: { productId: string;
   }, `variants:${productId}`);
   const [showMatrix, setShowMatrix] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<AdminVariant | null>(null);
   const list = useMemo(() => variants.data ?? [], [variants.data]);
   const changes = useMemo(() => list.flatMap((v) => (drafts[v.id] ? (draftChanges(v, drafts[v.id]) ?? []) : [])), [list, drafts]);
   const dirty = new Set(changes.map((c) => c.id));
@@ -50,6 +52,7 @@ export function VariantsPanel({ productId, colors, sizes }: { productId: string;
   }
 
   async function remove(variant: AdminVariant) {
+    setDeleting(null);
     try {
       const result = await catalogApi.variants.remove(variant.id);
       toast.success(result.message);
@@ -96,7 +99,7 @@ export function VariantsPanel({ productId, colors, sizes }: { productId: string;
                     dirty={dirty.has(variant.id)}
                     onSelect={(on) => setSelected((s) => (on ? [...s, variant.id] : s.filter((id) => id !== variant.id)))}
                     onChange={(patch) => setDrafts((d) => ({ ...d, [variant.id]: { ...(d[variant.id] ?? variantToDraft(variant)), ...patch } }))}
-                    onDelete={() => remove(variant)}
+                    onDelete={() => setDeleting(variant)}
                   />
                 ))}
               </DataTable>
@@ -109,6 +112,14 @@ export function VariantsPanel({ productId, colors, sizes }: { productId: string;
           </>
         ) : null}
       </div>
+      <ConfirmModal
+        isOpen={deleting !== null}
+        title="Delete variant"
+        message={deleting ? `Delete ${deleting.color.name} / ${deleting.size.label} (${deleting.sku})?` : ""}
+        confirmText="Delete"
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleting && void remove(deleting)}
+      />
     </Panel>
   );
 }

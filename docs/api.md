@@ -72,7 +72,7 @@ The REST API is part of the Next.js app: route handlers under [`app/api/v1`](../
 | --- | --- | --- | --- |
 | `GET` | `/variants/:id` | P |  |
 | `PATCH` | `/variants/:id` | A |  |
-| `DELETE` | `/variants/:id` | A | Deletes, or archives when it has order/stock history. |
+| `DELETE` | `/variants/:id` | A | Deletes, or archives when it has order, return, wholesale or review history. |
 | `PATCH` | `/variants/bulk` | A | Bulk price / stock / active edit in one transaction. |
 
 ### `/product-media`

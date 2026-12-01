@@ -308,7 +308,7 @@ One sellable SKU = product × colour × size, with optional price overrides and 
 | `product_id` → [`products`](#products) | N:1 (required) | CASCADE | A product has many variants. Products are archived (not hard-deleted) once sold, so this cascade only cleans up drafts. |
 | `color_id` → [`colors`](#colors) | N:1 (required) | RESTRICT | The variant's colour. RESTRICT: a colour in use cannot be deleted (409 *colour in use*). |
 | `size_id` → [`sizes`](#sizes) | N:1 (required) | RESTRICT | The variant's size. RESTRICT: a size in use cannot be deleted. |
-| ← [`stock_movements`](#stock_movements)`.variant_id` | 1:N | RESTRICT | The SKU whose stock changed. RESTRICT: a variant with ledger history cannot be hard-deleted; it is archived (`is_active = false`). |
+| ← [`stock_movements`](#stock_movements)`.variant_id` | 1:N | RESTRICT | The SKU whose stock changed. RESTRICT: a sold variant is never hard-deleted, only archived (`is_active = false`); an unsold one is deleted after its manual stock entries. |
 | ← [`back_in_stock_requests`](#back_in_stock_requests)`.variant_id` | 1:N | CASCADE | The size/colour the shopper is waiting for. |
 | ← [`reviews`](#reviews)`.variant_id` | 1:N | SET NULL | The size/colour the reviewer bought, for "wears M". |
 | ← [`cart_items`](#cart_items)`.variant_id` | 1:N | CASCADE | The exact SKU in the basket. A deleted variant drops out of carts. |
@@ -593,7 +593,7 @@ Append-only stock ledger. One row per change; `product_variants.stock` is the ru
 
 | Relationship | Cardinality | ON DELETE | Why |
 | --- | --- | --- | --- |
-| `variant_id` → [`product_variants`](#product_variants) | N:1 (required) | RESTRICT | The SKU whose stock changed. RESTRICT: a variant with ledger history cannot be hard-deleted; it is archived (`is_active = false`). |
+| `variant_id` → [`product_variants`](#product_variants) | N:1 (required) | RESTRICT | The SKU whose stock changed. RESTRICT: a sold variant is never hard-deleted, only archived (`is_active = false`); an unsold one is deleted after its manual stock entries. |
 | `order_id` → [`orders`](#orders) | N:1 (optional) | SET NULL | The order that caused a SALE / CANCELLATION movement. |
 | `return_request_id` → [`return_requests`](#return_requests) | N:1 (optional) | SET NULL | The return that caused a RETURN / EXCHANGE movement. |
 | `created_by_id` → [`users`](#users) | N:1 (optional) | SET NULL | Staff member who made a manual adjustment. |

@@ -1,6 +1,6 @@
 import type { AdminColor, AdminSize, MatrixPreview } from "@/types/catalog-admin";
 
-const REASON = { exists: "already exists", sku_taken: "SKU already used" } as const;
+const REASON = { exists: "already exists" } as const;
 
 export function MatrixPreviewList({ preview, colors, sizes }: { preview: MatrixPreview; colors: AdminColor[]; sizes: AdminSize[] }) {
   const color = new Map(colors.map((c) => [c.id, c.name]));

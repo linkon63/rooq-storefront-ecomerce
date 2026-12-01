@@ -162,7 +162,7 @@ and not archived. A size with no in-stock variant in the chosen colour renders
 | `POST /products/:id/variants` | A | `{ colorId, sizeId, sku?, barcode?, price?, compareAtPrice?, costPrice?, stock?, lowStockThreshold?, isDefault? }` → 201 VariantAdmin. Writes an `INITIAL` movement when stock > 0 |
 | `GET /variants/:id` | P | VariantPublic (+ `product { id, slug, name }`, `color`, `size`) |
 | `PATCH /variants/:id` | A | same fields (no `stock`; use inventory) + `isActive?` |
-| `DELETE /variants/:id` | A | hard delete if it has no order, cart or movement history; otherwise sets `isActive=false` → `{ message }` |
+| `DELETE /variants/:id` | A | hard delete (with its manual stock entries) if no order, return, wholesale request or review uses it; otherwise sets `isActive=false` → `{ message }` |
 | `POST /products/:id/variants/generate` | A | **matrix generator**, below |
 | `PATCH /variants/bulk` | A | **bulk edit**, below |
 
@@ -171,7 +171,7 @@ and not archived. A size with no in-stock variant in the chosen colour renders
 
 - `skuPattern` defaults to `"{style}-{color}-{size}"`. `{style}` is styleCode, or the slug in upper case. `{color}` is the first 3 letters of the colour slug, upper case. `{size}` is the size label, upper case, with spaces removed.
 - Creates every missing colour × size pair. Existing pairs are skipped.
-- Answers `200 { created: VariantAdmin[], skipped: { colorId, sizeId, reason: "exists" | "sku_taken" }[] }` (201 when anything was created). With `dryRun`, it answers the planned `{ sku, colorId, sizeId }[]` and writes nothing.
+- Answers `200 { created: VariantAdmin[], skipped: { colorId, sizeId, reason: "exists" }[] }` (201 when anything was created). With `dryRun`, it answers the planned `{ sku, colorId, sizeId }[]` and writes nothing.
 - An empty colour or size list gives 400 `ERROR_MESSAGES.variant.matrixEmpty`.
 
 **Bulk edit.** Body:

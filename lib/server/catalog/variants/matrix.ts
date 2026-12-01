@@ -3,7 +3,7 @@ import { prisma } from "@/lib/server/prisma";
 import { badRequest } from "@/lib/server/http-error";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { CATALOG_TX_OPTIONS } from "@/lib/constants/catalog";
-import { buildSku } from "@/utils/catalog/sku";
+import { buildSku, uniqueSku } from "@/utils/catalog/sku";
 import { planMatrix } from "@/utils/catalog/matrix";
 import { toVariantAdmin, type VariantAdmin } from "@/utils/mappers/variant";
 import { variantAdminSelect, variantOrderBy } from "../selects";
@@ -12,7 +12,7 @@ import { takenSkus } from "./sku";
 import { defaultLowStockThreshold } from "./service";
 import type { VariantMatrixInput } from "./schemas";
 
-export type MatrixSkip = { colorId: string; sizeId: string; reason: "exists" | "sku_taken" };
+export type MatrixSkip = { colorId: string; sizeId: string; reason: "exists" };
 export type MatrixPlanItem = { sku: string; colorId: string; sizeId: string };
 export type MatrixResult =
   | { dryRun: true; planned: MatrixPlanItem[]; skipped: MatrixSkip[] }
@@ -30,8 +30,8 @@ async function loadAxes(colorIds: string[], sizeIds: string[]) {
 
 /**
  * Sizes × colours → variants. Existing pairs are skipped ("exists"); a SKU the
- * pattern produces that is already used (or repeats within the batch) is
- * skipped as "sku_taken". With dryRun nothing is written.
+ * pattern produces that is already used (or repeats within the batch) gets a
+ * -2, -3… suffix. With dryRun nothing is written.
  */
 export async function generateVariantMatrix(productId: string, input: VariantMatrixInput, userId: string | null): Promise<MatrixResult> {
   if (!input.colorIds.length || !input.sizeIds.length) throw badRequest(ERROR_MESSAGES.variant.matrixEmpty);
@@ -49,14 +49,11 @@ export async function generateVariantMatrix(productId: string, input: VariantMat
   }));
   const taken = await takenSkus(prisma, candidates.map((c) => c.sku));
   const skipped: MatrixSkip[] = plan.existing.map((pair) => ({ ...pair, reason: "exists" }));
-  const planned: MatrixPlanItem[] = [];
-  for (const candidate of candidates) {
-    if (taken.has(candidate.sku)) skipped.push({ colorId: candidate.colorId, sizeId: candidate.sizeId, reason: "sku_taken" });
-    else {
-      taken.add(candidate.sku);
-      planned.push(candidate);
-    }
-  }
+  const planned: MatrixPlanItem[] = candidates.map((candidate) => {
+    const sku = uniqueSku(candidate.sku, taken);
+    taken.add(sku);
+    return { ...candidate, sku };
+  });
   if (input.dryRun) return { dryRun: true, planned, skipped };
   if (!planned.length) return { dryRun: false, created: [], skipped };
 

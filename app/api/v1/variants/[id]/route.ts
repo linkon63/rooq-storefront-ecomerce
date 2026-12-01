@@ -3,7 +3,8 @@ import { idParam, parseBody, parseParams } from "@/lib/server/validation";
 import { withAuth } from "@/lib/server/auth/guard";
 import { STAFF_ONLY } from "@/lib/server/catalog/access";
 import { variantUpdateSchema } from "@/lib/server/catalog/variants/schemas";
-import { getVariant, removeVariant, updateVariant } from "@/lib/server/catalog/variants/service";
+import { removeVariant } from "@/lib/server/catalog/variants/remove";
+import { getVariant, updateVariant } from "@/lib/server/catalog/variants/service";
 
 type Params = { id: string };
 
@@ -16,5 +17,5 @@ export const PATCH = route<Params>(
   }, STAFF_ONLY),
 );
 
-/** DELETE /api/v1/variants/:id — deletes, or archives when it has order/stock history. */
+/** DELETE /api/v1/variants/:id — deletes, or archives when it has order, return, wholesale or review history. */
 export const DELETE = route<Params>(withAuth<Params>((_request, { params }) => removeVariant(parseParams(params, idParam).id), STAFF_ONLY));

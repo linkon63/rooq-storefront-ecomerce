@@ -72,7 +72,7 @@ export const SUCCESS_MESSAGES = {
   },
   catalog: {
     variantArchived:
-      "This variant has been ordered before, so it was archived instead of deleted. It is off the storefront but still on its orders.",
+      "This variant has order, return or review history, so it was archived instead of deleted. It is off the storefront.",
     productArchived: "Product archived. It is off the storefront but stays on past orders.",
     productRestored: "Product restored as a draft.",
     productSaved: "Product saved.",

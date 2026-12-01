@@ -69,7 +69,7 @@ export type AdminBrand = Wire<BrandResponse>;
 export type AdminCategory = Wire<CategoryResponse>;
 export type LowStockReport = { data: AdminInventoryRow[]; lowStock: number; outOfStock: number };
 
-export type MatrixSkip = { colorId: string; sizeId: string; reason: "exists" | "sku_taken" };
+export type MatrixSkip = { colorId: string; sizeId: string; reason: "exists" };
 export type MatrixPreview = { planned: { sku: string; colorId: string; sizeId: string }[]; skipped: MatrixSkip[] };
 export type MatrixCreated = { created: AdminVariant[]; skipped: MatrixSkip[] };
 

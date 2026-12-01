@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@/lib/server/prisma";
 import { badRequest, conflict, notFound } from "@/lib/server/http-error";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
-import { SUCCESS_MESSAGES } from "@/lib/constants/success-messages";
 import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/lib/constants/catalog";
 import { toVariantAdmin, toVariantPublic } from "@/utils/mappers/variant";
 import { variantAdminSelect, variantOrderBy, type Tx } from "../selects";
@@ -120,27 +119,4 @@ export async function updateVariant(id: string, input: VariantUpdateInput) {
   });
   const { priceCtx } = await loadProductForVariants(existing.productId);
   return toVariantAdmin(row, priceCtx);
-}
-
-/**
- * Hard delete when nothing remembers the variant; otherwise archive it
- * (isActive=false) so orders, returns and the stock ledger stay intact.
- * Cart lines for it are removed either way.
- */
-export async function removeVariant(id: string) {
-  const variant = await prisma.productVariant.findUnique({
-    where: { id },
-    select: { _count: { select: { orderItems: true, wholesaleItems: true, stockMovements: true, exchangeRequests: true, reviews: true } } },
-  });
-  if (!variant) throw notFound(ERROR_MESSAGES.variant.notFound(id));
-  const hasHistory = Object.values(variant._count).some((count) => count > 0);
-
-  await prisma.$transaction(async (tx) => {
-    await tx.cartItem.deleteMany({ where: { variantId: id } });
-    if (hasHistory) await tx.productVariant.update({ where: { id }, data: { isActive: false, isDefault: false } });
-    else await tx.productVariant.delete({ where: { id } });
-  });
-  return hasHistory
-    ? { archived: true, message: SUCCESS_MESSAGES.catalog.variantArchived }
-    : { archived: false, message: SUCCESS_MESSAGES.common.deleted("Variant") };
 }
