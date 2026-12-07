@@ -85,6 +85,20 @@ pnpm lint       # ESLint
 - API: <http://localhost:3002/api/v1> (`GET /api/v1` is a liveness probe)
 - Use another port with `pnpm exec next start -p <port>` (or `next dev -p <port>`).
 
+### 5. Deploy (Vercel)
+
+Deployed as one Vercel project, `rooq`, under the team `md-abdul-ahad-linkons-projects`
+(moved from `dev-kons-projects`). Link and ship from the CLI:
+
+```bash
+vercel link --project rooq --scope md-abdul-ahad-linkons-projects
+vercel deploy --prod --scope md-abdul-ahad-linkons-projects
+```
+
+- Production and Preview env: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL` (both `https://rooqbd.com`). `NEXT_PUBLIC_*` are build-time, so redeploy after changing them.
+- Domains `rooqbd.com` and `www.rooqbd.com` must be removed from the old team before they can be added here. Turn off Deployment Protection to make the site public.
+- Full guide: [docs/deployment.md](docs/deployment.md).
+
 ## Project layout
 
 ```

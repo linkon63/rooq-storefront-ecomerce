@@ -41,6 +41,9 @@ storage to configure. Prisma stays the ORM; Supabase is just the Postgres host.
 
 ## 2. Vercel project
 
+Current home: team `md-abdul-ahad-linkons-projects`, project `rooq` (moved from
+`dev-kons-projects`). Pass `--scope md-abdul-ahad-linkons-projects` to CLI commands.
+
 | Setting | Value |
 | --- | --- |
 | Framework preset | Next.js |
