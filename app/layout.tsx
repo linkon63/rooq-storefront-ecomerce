@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Hanken_Grotesk, Noto_Serif_Bengali, Newsreader, Poppins } from "next/font/google";
 import "./globals.css";
@@ -110,6 +111,7 @@ export default function RootLayout({
         <StoreProvider>{children}</StoreProvider>
         {/* The script only exists on Vercel; elsewhere it is a 404. */}
         {process.env.VERCEL ? <SpeedInsights /> : null}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );
