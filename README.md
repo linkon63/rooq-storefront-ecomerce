@@ -47,7 +47,7 @@ cp .env.example .env
 | `RESEND_API_KEY` | No | Resend key for transactional e-mail (password reset, orders, back-in-stock). Without it mail is a logged dry run |
 | `RESEND_FROM_EMAIL` / `RESEND_TO_EMAIL` / `STORE_EMAIL` | No | Sender, contact-form inbox and store notification inbox |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | No | Google OAuth web client ID — enables "Sign in with Google" |
-| `MEDIA_DIR` | No | VPS only: folder for local copies of images, served from disk (see `docs/deployment.md`) |
+| `MEDIA_DIR` | No | VPS only: folder for local copies of images, served from disk (see `docs/vps-deployment.md`) |
 | `NEXT_PUBLIC_GTM_ID` | No | Google Tag Manager ID — leave unset to disable tracking |
 
 The API is served by this app at `/api/v1` (same origin), so there is no API URL to configure. `.env` is git-ignored; never commit it.

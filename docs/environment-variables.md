@@ -30,7 +30,7 @@ Rules worth knowing:
 | --- | --- | --- |
 | `DIRECT_URL` | `DATABASE_URL` | Session pooler / direct URL (port 5432) for `prisma.config.ts` (migrate, studio), `pnpm db:migrate:pg` and `pnpm db:copy`. |
 | `SOURCE_DATABASE_URL` | unset | Only for `pnpm db:copy`: the database to copy every row from (e.g. the old Prisma Postgres). |
-| `MEDIA_DIR` | unset = no disk copy | VPS only: folder (outside the app, e.g. `/var/lib/rooq/media`) where served images are kept and read from. See [deployment.md](deployment.md#vps). |
+| `MEDIA_DIR` | unset = no disk copy | VPS only: folder (outside the app, e.g. `/var/lib/rooq/media`) where served images are kept and read from. See [deployment.md](vps-deployment.md). |
 | `DATABASE_POOL_MAX` | `3` | `pg` pool size per function instance. |
 | `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, `POSTGRES_URL`, `SUPABASE_*`, `NEXT_PUBLIC_SUPABASE_*` | set by the integration | Injected by the Vercel ↔ Supabase integration. **Not read by the app**: they log in as the admin `postgres` role and target `public`; Rooq uses its own `rooq` role and schema. |
 | `JWT_EXPIRES_IN` | `7d` | Access-token lifetime (any `jose` duration: `12h`, `7d`, …). |

@@ -11,6 +11,7 @@ overview, then go to the part you are working on.
 | [Overview](overview.md) | You are new: what Rooq is, the fashion feature list, the tech stack, folder conventions (`utils` = pure functions, `lib` = libraries/IO, one error-messages file, Redux, GSAP/three.js). |
 | [Environment variables](environment-variables.md) | Setting up `.env` locally or on Vercel. Keys only, never values. |
 | [Deployment](deployment.md) | Shipping to Vercel with Prisma Postgres: migrations, seed, sharp, media caching, checklist. |
+| [VPS deployment](vps-deployment.md) | Setting up your own server: Node, pm2, nginx, HTTPS, local image folder, updates, troubleshooting. |
 
 ## Reference
 
