@@ -160,6 +160,7 @@ afterwards. To fetch all originals at once, run `pnpm db:media:download`. The fo
 | Problem | Check |
 | --- | --- |
 | 502 Bad Gateway | `pm2 status`, `pm2 logs rooq` |
+| sharp: `Unsupported CPU ... v2 microarchitecture` | set the VPS CPU type to `host` in the provider panel. Until then sharp runs on its slower WebAssembly build (`@img/sharp-wasm32`) |
 | Build is `Killed` | not enough memory: add swap (step 1) |
 | `P1001` on migrate | `pnpm db:migrate:pg` |
 | Upload fails with 413 | `client_max_body_size` in nginx |
