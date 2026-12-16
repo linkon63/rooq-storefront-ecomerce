@@ -183,3 +183,41 @@ Supabase database size quota (500 MB on the free plan), and keep backups
 Vercel → Deployments → promote the previous deployment. Migrations are
 forward-only: if a release added a migration, ship a new migration that undoes it
 rather than editing an applied one.
+
+## VPS
+
+Same app and database, run with Node behind nginx. Needs Node 20+, pnpm, nginx.
+Pick a server near the database region.
+
+```bash
+sudo mkdir -p /var/lib/rooq/media && sudo chown $USER /var/lib/rooq/media
+git clone <repo> rooq && cd rooq
+cp .env.example .env      # real values, plus MEDIA_DIR="/var/lib/rooq/media"
+pnpm install && pnpm db:migrate:deploy && pnpm build
+sudo npm i -g pm2
+pm2 start pnpm --name rooq -- start   # port 3002
+pm2 save && pm2 startup
+```
+
+nginx site (then `sudo certbot --nginx -d <domain>` for HTTPS):
+
+```nginx
+server {
+  server_name <domain>;
+  client_max_body_size 6m;   # uploads are up to 5 MB
+  location / {
+    proxy_pass http://127.0.0.1:3002;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+```
+
+Update: `git pull && pnpm install && pnpm db:migrate:deploy && pnpm build && pm2 restart rooq`.
+
+**Images.** With `MEDIA_DIR` set, each image (and each resized or watermarked
+variant) is written there on first request and read from disk afterwards; only
+the small media row is still read from Postgres. Postgres keeps the originals,
+so the folder needs no backup and can be emptied at any time.

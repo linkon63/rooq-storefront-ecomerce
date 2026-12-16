@@ -47,6 +47,7 @@ cp .env.example .env
 | `RESEND_API_KEY` | No | Resend key for transactional e-mail (password reset, orders, back-in-stock). Without it mail is a logged dry run |
 | `RESEND_FROM_EMAIL` / `RESEND_TO_EMAIL` / `STORE_EMAIL` | No | Sender, contact-form inbox and store notification inbox |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | No | Google OAuth web client ID — enables "Sign in with Google" |
+| `MEDIA_DIR` | No | VPS only: folder for local copies of images, served from disk (see `docs/deployment.md`) |
 | `NEXT_PUBLIC_GTM_ID` | No | Google Tag Manager ID — leave unset to disable tracking |
 
 The API is served by this app at `/api/v1` (same origin), so there is no API URL to configure. `.env` is git-ignored; never commit it.
@@ -67,7 +68,7 @@ pnpm db:seed:products    # optional: only update products from data/product-phot
 - `pnpm db:copy` — copy every row (images included) from `SOURCE_DATABASE_URL` into the migrated target, in one transaction with row-count checks; `--truncate` replaces existing rows. See `docs/deployment.md`.
 - `pnpm db:studio` — browse the data. `pnpm db:generate` — regenerate the client into `lib/generated/prisma` (git-ignored).
 - The seed is idempotent; rerunning it updates the demo data instead of duplicating it.
-- Images are stored in Postgres (`media` + `media_blobs`, WebP, max 1600 px) and served by `GET /api/v1/media/:id` (`?w=` resizes for `next/image` srcsets); nothing is written to `public/`, so no S3 bucket or writable disk is needed.
+- Images are stored in Postgres (`media` + `media_blobs`, WebP, max 1600 px) and served by `GET /api/v1/media/:id` (`?w=` resizes for `next/image` srcsets); nothing is written to `public/`, so no S3 bucket or writable disk is needed. On a VPS, set `MEDIA_DIR` to serve them from local disk.
 - Schema reference: `docs/database/` — `rooq-erd.drawio` (open in diagrams.net), `schema.dbml` (paste into dbdiagram.io) and `README.md` (every table and relation).
 
 ### 4. Run

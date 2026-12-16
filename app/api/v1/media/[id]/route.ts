@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { route } from "@/lib/server/http";
+import { readDiskMedia, writeDiskMedia } from "@/lib/server/media/disk-store";
 import { getMediaForServing } from "@/lib/server/media/queries";
 import { resizeMedia } from "@/lib/server/media/resize";
 import { watermarkMedia } from "@/lib/server/media/watermark";
@@ -11,7 +12,8 @@ import { etagFor, etagMatches, parseMediaWidth } from "@/utils/media-url";
  * (scaled down to `w` for srcset entries) with a one-year immutable cache and
  * a checksum ETag (304 on If-None-Match). Product photos carry the logo watermark.
  * Vercel's CDN keys on the full URL,
- * so each width is resized once. EXTERNAL media redirect to their URL.
+ * so each width is resized once. With MEDIA_DIR set, originals and variants
+ * are also kept on local disk. EXTERNAL media redirect to their URL.
  */
 export const GET = route<{ id: string }>(async (request, { params }) => {
   const media = await getMediaForServing(params.id);
@@ -30,9 +32,14 @@ export const GET = route<{ id: string }>(async (request, { params }) => {
     return new NextResponse(null, { status: 304, headers: cacheHeaders });
   }
 
+  // Resized / watermarked variants are built once, then read from disk.
   let body = media.data;
-  if (media.isProductPhoto) body = await watermarkMedia(media.data, width);
-  else if (width) body = await resizeMedia(media.data, width);
+  if (variant) {
+    const name = variant.slice(1);
+    const local = await readDiskMedia(params.id, name);
+    body = local ?? (media.isProductPhoto ? await watermarkMedia(media.data, width) : await resizeMedia(media.data, width!));
+    if (!local) await writeDiskMedia(params.id, name, body);
+  }
   return new NextResponse(body, {
     status: 200,
     headers: {

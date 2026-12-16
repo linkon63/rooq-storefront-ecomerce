@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "../prisma";
+import { removeDiskMedia } from "./disk-store";
 import { evictMediaCache } from "./memory-cache";
 
 type MediaDb = Pick<Prisma.TransactionClient, "media">;
@@ -55,4 +56,5 @@ export async function releaseMedia(
   if (unused.length === 0) return;
   await db.media.deleteMany({ where: { id: { in: unused } } });
   unused.forEach(evictMediaCache);
+  await Promise.all(unused.map(removeDiskMedia));
 }
