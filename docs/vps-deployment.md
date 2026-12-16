@@ -11,6 +11,8 @@ Browser → nginx (80/443) → Next.js (127.0.0.1:3002) → Supabase Postgres
 
 ## Before you start
 
+- Any x86-64 or ARM64 CPU. `sharp` is held at 0.32 because newer versions need
+  x86-64-v2; upgrade it only on a server whose CPU has that.
 - A VPS with 2 GB RAM or more, near the Supabase database region.
 - A domain whose A record (`@` and `www`) points to the server IP.
 - The Supabase `DATABASE_URL` and `DIRECT_URL` (see [deployment.md](deployment.md)).
@@ -160,7 +162,6 @@ afterwards. To fetch all originals at once, run `pnpm db:media:download`. The fo
 | Problem | Check |
 | --- | --- |
 | 502 Bad Gateway | `pm2 status`, `pm2 logs rooq` |
-| sharp: `Unsupported CPU ... v2 microarchitecture` | set the VPS CPU type to `host` in the provider panel. Until then sharp runs on its slower WebAssembly build (`@img/sharp-wasm32`) |
 | Build is `Killed` | not enough memory: add swap (step 1) |
 | `P1001` on migrate | `pnpm db:migrate:pg` |
 | Upload fails with 413 | `client_max_body_size` in nginx |

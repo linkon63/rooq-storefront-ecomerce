@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
-    "@img/sharp-wasm32": "0.35.5",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@radix-ui/react-dialog": "^1.1.23",
@@ -52,7 +51,7 @@
     "recharts": "^3.8.1",
     "resend": "^6.12.4",
     "server-only": "^0.0.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.32.6",
     "sonner": "^2.0.7",
     "swiper": "^12.1.4",
     "three": "^0.187.0",
