@@ -5,4 +5,5 @@
 # Seed-only photos and local references are not needed at runtime.
 data
 references
+/media
 *.tsbuildinfo

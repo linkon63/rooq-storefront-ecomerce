@@ -85,6 +85,7 @@ export const ERROR_MESSAGES = {
 
   config: {
     databaseUrlMissing: "DATABASE_URL is not set",
+    mediaDirMissing: "MEDIA_DIR is not set. Add it to .env.",
     sourceDatabaseUrlMissing: "SOURCE_DATABASE_URL is not set",
     copyTargetNotEmpty: (tables: string) =>
       `Target database already has rows in: ${tables}. Re-run with --truncate to replace them.`,

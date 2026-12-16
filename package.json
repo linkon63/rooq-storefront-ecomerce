@@ -14,6 +14,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:migrate:pg": "tsx scripts/apply-migrations.ts",
     "db:copy": "tsx scripts/copy-database.ts",
+    "db:media:download": "tsx --conditions=react-server scripts/download-media.ts",
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
     "db:seed:categories": "tsx --conditions=react-server scripts/seed-categories.ts",
     "db:seed:reels": "tsx --conditions=react-server scripts/seed-reels.ts",

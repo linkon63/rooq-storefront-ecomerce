@@ -28,7 +28,7 @@ const uuid = z.uuid();
 
 /** The only read of media bytes: from local disk when there, else from Postgres. */
 async function readBytes(id: string): Promise<Uint8Array<ArrayBuffer>> {
-  const local = await readDiskMedia(id, "original");
+  const local = await readDiskMedia(id, "original.webp");
   if (local) return local;
 
   const blob = await prisma.mediaBlob.findUnique({ where: { mediaId: id }, select: { data: true } });
@@ -36,7 +36,7 @@ async function readBytes(id: string): Promise<Uint8Array<ArrayBuffer>> {
   // Copy into a plain ArrayBuffer-backed view (Response bodies reject SharedArrayBuffer views).
   const data = new Uint8Array(blob.data.byteLength);
   data.set(blob.data);
-  await writeDiskMedia(id, "original", data);
+  await writeDiskMedia(id, "original.webp", data);
   return data;
 }
 

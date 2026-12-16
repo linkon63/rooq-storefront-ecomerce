@@ -153,7 +153,7 @@ Migrations are not undone. Return with `git checkout main`.
 
 Originals stay in Postgres. With `MEDIA_DIR` set, each image and each resized or
 watermarked variant is written to disk on first request and read from there
-afterwards. The folder needs no backup and can be emptied at any time.
+afterwards. To fetch all originals at once, run `pnpm db:media:download`. The folder needs no backup and can be emptied at any time.
 
 ## Troubleshooting
 

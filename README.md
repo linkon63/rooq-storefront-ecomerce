@@ -66,6 +66,7 @@ pnpm db:seed:products    # optional: only update products from data/product-phot
 - `pnpm db:migrate` — create a new migration while developing (`prisma migrate dev`).
 - `pnpm db:migrate:pg` — fallback that applies pending migrations through the `pg` driver, for networks where Prisma's schema engine cannot connect (P1001). It records them in `_prisma_migrations` like `migrate deploy` does.
 - `pnpm db:copy` — copy every row (images included) from `SOURCE_DATABASE_URL` into the migrated target, in one transaction with row-count checks; `--truncate` replaces existing rows. See `docs/deployment.md`.
+- `pnpm db:media:download` — copy every stored image into `MEDIA_DIR` (safe to rerun).
 - `pnpm db:studio` — browse the data. `pnpm db:generate` — regenerate the client into `lib/generated/prisma` (git-ignored).
 - The seed is idempotent; rerunning it updates the demo data instead of duplicating it.
 - Images are stored in Postgres (`media` + `media_blobs`, WebP, max 1600 px) and served by `GET /api/v1/media/:id` (`?w=` resizes for `next/image` srcsets); nothing is written to `public/`, so no S3 bucket or writable disk is needed. On a VPS, set `MEDIA_DIR` to serve them from local disk.
